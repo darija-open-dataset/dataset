@@ -17,8 +17,6 @@ class StatDict(TypedDict):
 
 FILE_BAR_WIDTH: int = 20
 GLOBAL_BAR_WIDTH: int = 30
-BROKEN_FILES: List[str] = ['ongoing/40.csv',
-                           'ongoing/41.csv', 'ongoing/44.csv', 'ongoing/46.csv']
 
 
 def generate_progress_bar(percentage: float, width: int) -> str:
@@ -35,12 +33,9 @@ def calculate_stats() -> Tuple[List[StatDict], int, int]:
                                   key=lambda x: int(Path(x).stem))
 
     for file in csv_files:
-        if file in BROKEN_FILES:
-            continue
-
-        df = pd.read_csv(file)
+        df = pd.read_csv(file, dtype={'eng': str}, keep_default_na=False)
         rows: int = len(df)
-        translated: int = df['eng'].notna().sum()
+        translated: int = int(df['eng'].str.strip().ne('').sum())
         translation_rate: float = (translated / rows * 100) if rows > 0 else 0
 
         stats.append({
